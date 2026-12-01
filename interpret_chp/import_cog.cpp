@@ -516,11 +516,13 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 		result = compose(dst, petri::SEQUENCE, result, sub, tokens);
 	}
 
-	if ((syntax.kind == "when" or syntax.kind == "while") and not result.nodes.source.empty()) {
+	if ((syntax.kind == "when" or syntax.kind == "while")
+		and not result.nodes.source.empty()) {
 		result.loop = true;
 		petri::iterator link = dst.create(chp::place());
 		dst.connect(result.nodes.sink, {{link}});
 		dst.connect({{link}}, result.nodes.source);
+		result.nodes.domin = petri::bound({{link}});
 		if (not result.nodes.reset.empty()) {
 			result.nodes.source = result.nodes.reset;
 			result.nodes.reset.clear();
@@ -529,7 +531,8 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 		}
 		result.nodes.sink.clear();
 	} else if ((syntax.kind == "until" or syntax.kind == "unless"
-		or syntax.kind == "xuntil" or syntax.kind == "xunless") and not result.nodes.source.empty()) {
+		or syntax.kind == "xuntil" or syntax.kind == "xunless")
+			and not result.nodes.source.empty()) {
 		result.loop = true;
 		petri::iterator link = dst.create(chp::place());
 		if (syntax.kind == "xuntil" or syntax.kind == "xunless") {
@@ -537,6 +540,7 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 		}
 		dst.connect(result.nodes.sink, {{link}});
 		result.nodes.sink = petri::bound({{link}});
+		result.nodes.domin = petri::bound({{link}});
 	
 		/*petri::bound oldSource = result.nodes.source;
 		if (not result.nodes.reset.empty()) {
@@ -600,6 +604,9 @@ void import_chp(chp::graph &dst, const parse_cog::composition &syntax, tokenizer
 		tokens->load(&syntax);
 	}
 	petri::segment result = import_segment(dst, syntax, 0, tokens, auto_define).nodes;
+
+	dst.domin = result.domin;
+
 	if (not result.reset.empty()) {
 		result.source = result.reset;
 		result.reset.clear();
