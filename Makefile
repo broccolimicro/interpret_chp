@@ -1,6 +1,6 @@
 NAME          = interpret_chp
-DEPEND        = parse_dot parse_astg parse_chp parse_cog flow chp interpret_arithmetic petri parse_expression parse_choy arithmetic parse common
-TEST_DEPEND   = parse_dot parse_astg parse_chp parse_cog flow chp interpret_arithmetic petri parse_expression parse_choy arithmetic parse common
+DEPEND        = parse_dot parse_astg parse_chp parse_cog flow chp interpret_arithmetic petri parse_expression parse_bok arithmetic parse common
+TEST_DEPEND   = parse_dot parse_astg parse_chp parse_cog flow chp interpret_arithmetic petri parse_expression parse_bok arithmetic parse common
 
 COVERAGE ?= 0
 
