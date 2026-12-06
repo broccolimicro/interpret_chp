@@ -56,8 +56,8 @@ struct CompositionImporter : parse_expression::Importer<arithmetic::Choice> {
 arithmetic::Action import_assignment(const assignment &syntax, ucs::Netlist nets, tokenizer *tokens, int region = 0, bool auto_define = false);
 arithmetic::Choice import_composition(const parse_expression::expression &syntax, ucs::Netlist nets, tokenizer *tokens, int region = 0, bool auto_define = false);
 
-chp::segment import_segment(chp::graph &dst, const parse_expression::expression &syntax, string func, int default_id, tokenizer *tokens, bool auto_define);
-chp::segment import_segment(chp::graph &dst, const assignment &syntax, int default_id, tokenizer *tokens, bool auto_define);
+chp::segment import_segment(chp::graph &dst, const parse_expression::expression &syntax, string func, int default_id, tokenizer *tokens, bool auto_define = false);
+chp::segment import_segment(chp::graph &dst, const assignment &syntax, int default_id, tokenizer *tokens, bool auto_define = false);
 
 arithmetic::SignatureTemplate import_typename(const parse_cog::type_name &syntax, ucs::Netlist nets, tokenizer *tokens, int region);
 std::vector<arithmetic::InstanceTemplate> import_declaration(const parse_cog::declaration &syntax, ucs::Netlist nets, tokenizer *tokens, int region);
@@ -68,10 +68,10 @@ namespace chp {
 
 // COG
 
-chp::segment import_segment(chp::graph &dst, const parse_cog::composition &syntax, int default_id, tokenizer *tokens, bool auto_define);
-chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens, bool auto_define);
-chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens, bool auto_define);
-chp::segment import_segment(chp::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens, bool auto_define);
-void import_chp(chp::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens, bool auto_define);
+chp::segment import_segment(chp::graph &dst, const parse_cog::composition &syntax, int default_id, tokenizer *tokens);
+chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens);
+chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens);
+chp::segment import_segment(chp::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens);
+void import_chp(chp::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens);
 
 }

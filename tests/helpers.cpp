@@ -50,7 +50,7 @@ chp::graph load_cog_string(string input) {
 	tokens.expect<parse_cog::composition>();
 	if (tokens.decrement(__FILE__, __LINE__)) {
 		parse_cog::composition syntax(tokens);
-		chp::import_chp(g, syntax, &tokens, true);
+		chp::import_chp(g, syntax, &tokens);
 	}
 
 	g.post_process();

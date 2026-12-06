@@ -45,7 +45,9 @@ void testCogExport(std::string source, std::string target, bool debug=false) {
 }
 
 TEST(CogExport, Copy) {
-	std::string source = R"(until {
+	std::string source = R"(var int x
+var chan L, A, B
+until {
 	x=L.recv()
 	A.send(x) and B.send(x)
 })";
@@ -54,64 +56,76 @@ TEST(CogExport, Copy) {
 }
 
 TEST(CogExport, Loops1) {
-	std::string source = R"(until G {
-	A.send(L.recv())
-} and until L {
-	B.send(G.recv())
-} or await C {
-	until {
-		C.recv()
-	}
-} xor until {
-	await C {
-		C.recv()
+	std::string source = R"(var chan G, A, L, B, C
+{
+	until G {
+		A.send(L.recv())
+	} and until L {
+		B.send(G.recv())
+	} or await C {
+		until {
+			C.recv()
+		}
+	} xor until {
+		await C {
+			C.recv()
+		}
 	}
 })";
 
-std::string target = R"(until G {
-	A.send(L.recv())
-} and until L {
-	B.send(G.recv())
-} xor await C {
-	until {
+std::string target = R"(var chan G, A, L, B, C
+{
+	until G {
+		A.send(L.recv())
+	} and until L {
+		B.send(G.recv())
+	} xor await C {
+		until {
+			C.recv()
+		}
+	} xor until {
+		await C
 		C.recv()
 	}
-} xor until {
-	await C
-	C.recv()
 })";
 
 	testCogExport(source, target);
 }
 
 TEST(CogExport, Loops2) {
-	std::string source = R"(when L {
-	A.send(L.recv())
-} and when G {
-	B.send(G.recv())
-} or await C {
-	when {
-		C.recv()
-	}
-} xor when {
-	await C {
-		C.recv()
-	}
-})";
-
-	std::string target = R"(until {
-	await L
-	A.send(L.recv())
-} and {
-	xuntil C {
-		await G {
-			B.send(G.recv())
-		} xor await C {
+	std::string source = R"(var chan L, A, B, G, C
+{
+	when L {
+		A.send(L.recv())
+	} and when G {
+		B.send(G.recv())
+	} or await C {
+		when {
+			C.recv()
+		}
+	} xor when {
+		await C {
 			C.recv()
 		}
 	}
+})";
+
+	std::string target = R"(var chan L, A, C, G, B
+{
 	until {
-		C.recv()
+		await L
+		A.send(L.recv())
+	} and {
+		xuntil C {
+			await G {
+				B.send(G.recv())
+			} xor await C {
+				C.recv()
+			}
+		}
+		until {
+			C.recv()
+		}
 	}
 })";
 
@@ -119,18 +133,21 @@ TEST(CogExport, Loops2) {
 }
 
 TEST(CogExport, Loops3) {
-	std::string source = R"(until {
-	A.send(L.recv())
-} and {
-	until C {
-		await G {
-			B.send(G.recv())
-		} or await C {
+	std::string source = R"(var A, L, C, G, B
+{
+	until {
+		A.send(L.recv())
+	} and {
+		until C {
+			await G {
+				B.send(G.recv())
+			} or await C {
+				C.recv()
+			}
+		}
+		until {
 			C.recv()
 		}
-	}
-	until {
-		C.recv()
 	}
 })";
 
@@ -138,7 +155,9 @@ TEST(CogExport, Loops3) {
 }
 
 TEST(CogExport, Merge) {
-	std::string source = R"""(while {
+	std::string source = R"""(var int c, x
+var chan C, A, B, R
+while {
 	c = C.recv()
 	if c == 0 {
 		x = A.recv()
@@ -148,7 +167,9 @@ TEST(CogExport, Merge) {
 	R.send(x)
 })""";
 
-	std::string target = R"""(until {
+	std::string target = R"""(var int c, x
+var chan C, A, B, R
+until {
 	c=C.recv()
 	if c==0 {
 		x=A.recv()

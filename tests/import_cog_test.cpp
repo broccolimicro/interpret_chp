@@ -301,6 +301,8 @@ TEST(CogImport, WCHB1bBuffer) {
 
 TEST(CogImport, Copy) {
 	chp::graph g = load_cog_string(R"(
+var int x
+var chan L, A, B
 until {
 	x = L.recv()
 	A.send(x) and B.send(x)
@@ -332,6 +334,7 @@ until {
 
 TEST(CogImport, Add) {
 	chp::graph g = load_cog_string(R"(
+var chan S, A, B
 until {
 	S.send(A.recv() + B.recv())
 }
@@ -359,6 +362,8 @@ until {
 
 TEST(CogImport, Split) {
 	chp::graph g = load_cog_string(R"(
+var int x, c
+var chan L, C, A, B
 until {
 	x = L.recv() and c = C.recv()
 	if c == 0 {
@@ -406,6 +411,8 @@ until {
 
 TEST(CogImport, Merge) {
 	chp::graph g = load_cog_string(R"(
+var int c, x
+var chan C, A, B, R
 until {
 	c = C.recv()
 	if c == 0 {
@@ -454,8 +461,10 @@ until {
 
 TEST(CogImport, Counter) {
 	chp::graph g = load_cog_string(R"(
-v = 0
-z = true
+var int v = 0
+var bool z = true
+var int l
+var chan Lz, Lc, Rz, Rc
 until {
 	Lz.send(z)
 	l = Lc.recv()

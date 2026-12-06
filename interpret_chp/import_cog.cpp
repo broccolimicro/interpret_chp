@@ -410,7 +410,7 @@ std::vector<arithmetic::InstanceTemplate> import_declaration(const parse_cog::de
 
 namespace chp {
 
-chp::segment import_segment(chp::graph &dst, const parse_cog::composition &syntax, int default_id, tokenizer *tokens, bool auto_define) {
+chp::segment import_segment(chp::graph &dst, const parse_cog::composition &syntax, int default_id, tokenizer *tokens) {
 	if (tokens != nullptr) {
 		tokens->load(&syntax);
 	}
@@ -431,7 +431,7 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::composition &synta
 
 	chp::segment result(composition != petri::CHOICE);
 	for (int i = 0; i < (int)syntax.branches.size(); i++) {
-		chp::segment branch = import_segment(dst, syntax.branches[i].get(), default_id, tokens, auto_define);
+		chp::segment branch = import_segment(dst, syntax.branches[i].get(), default_id, tokens);
 		result = compose(dst, composition, result, branch, tokens, true);
 	}
 
@@ -527,7 +527,7 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::composition &synta
 	return result;
 }
 
-chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens, bool auto_define) {
+chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens) {
 	if (tokens != nullptr) {
 		tokens->load(&syntax);
 	}
@@ -537,12 +537,12 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 
 	chp::segment result(true);
 	if (syntax.guard.valid and (syntax.kind == "await" or syntax.kind == "if" or syntax.kind == "when" or syntax.kind == "while")) {
-		chp::segment sub = import_segment(dst, syntax.guard, syntax.kind, default_id, tokens, auto_define);
+		chp::segment sub = import_segment(dst, syntax.guard, syntax.kind, default_id, tokens);
 		result = compose(dst, petri::SEQUENCE, result, sub, tokens);
 	}
 
 	if (syntax.action.valid) {
-		chp::segment sub = import_segment(dst, syntax.action, default_id, tokens, auto_define);
+		chp::segment sub = import_segment(dst, syntax.action, default_id, tokens);
 		result = compose(dst, petri::SEQUENCE, result, sub, tokens);
 	}
 
@@ -595,7 +595,7 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 		result.nodes.source = petri::bound({{start}});
 
 		if (syntax.guard.valid) {
-			chp::segment sub = import_segment(dst, syntax.guard, syntax.kind, default_id, tokens, auto_define);
+			chp::segment sub = import_segment(dst, syntax.guard, syntax.kind, default_id, tokens);
 			result = compose(dst, petri::SEQUENCE, result, sub, tokens);
 		} else {
 			result.nodes.sink.clear();
@@ -605,7 +605,7 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 	return result;
 }
 
-chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens, bool auto_define) {
+chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens) {
 	static const auto Vdd = arithmetic::Operand::vdd();
 	if (tokens != nullptr) {
 		tokens->load(&syntax);
@@ -637,26 +637,26 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &synta
 	return result;
 }
 
-chp::segment import_segment(chp::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens, bool auto_define) {
+chp::segment import_segment(chp::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens) {
 	if (syntax != nullptr and syntax->valid) {
 		if (syntax->is_a<parse_cog::composition>()) {
-			return import_segment(dst, syntax->get<parse_cog::composition>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::composition>(), default_id, tokens);
 		} else if (syntax->is_a<parse_cog::control>()) {
-			return import_segment(dst, syntax->get<parse_cog::control>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::control>(), default_id, tokens);
 		} else if (syntax->is_a<parse_cog::assignment>()) {
-			return import_segment(dst, syntax->get<parse_cog::assignment>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::assignment>(), default_id, tokens);
 		} else if (syntax->is_a<parse_cog::declaration>()) {
-			return import_segment(dst, syntax->get<parse_cog::declaration>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::declaration>(), default_id, tokens);
 		}
 	}
 	return chp::segment(true);
 }
 
-void import_chp(chp::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens, bool auto_define) {
+void import_chp(chp::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens) {
 	if (tokens != nullptr) {
 		tokens->load(&syntax);
 	}
-	petri::segment result = import_segment(dst, syntax, 0, tokens, auto_define).nodes;
+	petri::segment result = import_segment(dst, syntax, 0, tokens).nodes;
 
 	dst.domin = result.domin;
 
