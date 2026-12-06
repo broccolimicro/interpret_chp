@@ -615,10 +615,19 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &synta
 
 	std::vector<arithmetic::InstanceTemplate> decls = import_declaration(syntax, dst, tokens, default_id);
 	for (const auto &decl : decls) {
-		int index = dst.create(chp::Symbol(decl, default_id));
+		int uid = dst.netIndex(decl.name);
+		if (uid >= 0) {
+			if (tokens != nullptr) {
+				tokens->error("symbol '" + decl.name + "' already exists", __FILE__, __LINE__);
+			} else {
+				error("", "symbol '" + decl.name + "' already exists", __FILE__, __LINE__);
+			}
+			continue;
+		}
+		uid = dst.create(chp::Symbol(decl, default_id));
 
 		if (not decl.defaultValue.isUndef()) {
-			para.actions.push_back(arithmetic::Action(arithmetic::Expression::varOf(index), decl.defaultValue));
+			para.actions.push_back(arithmetic::Action(arithmetic::Expression::varOf(uid), decl.defaultValue));
 		}
 	}
 
