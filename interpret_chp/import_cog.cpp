@@ -376,6 +376,36 @@ chp::segment import_segment(chp::graph &dst, const assignment &syntax, int defau
 	return result;
 }
 
+arithmetic::SignatureTemplate import_typename(const parse_cog::type_name &syntax, ucs::Netlist nets, tokenizer *tokens, int region) {
+	arithmetic::SignatureTemplate result;
+	result.name = syntax.mod + "." + syntax.name;
+	for (const auto &param : syntax.params) {
+		result.params.push_back(import_expression(param, nets, tokens, region, false));
+	}
+	return result;
+}
+
+std::vector<arithmetic::InstanceTemplate> import_declaration(const parse_cog::declaration &syntax, ucs::Netlist nets, tokenizer *tokens, int region) {
+	if (tokens != nullptr) {
+		tokens->load(&syntax);
+	}
+
+	arithmetic::SignatureTemplate type = parse_cog::import_typename(syntax.type, nets, tokens, region);
+
+	std::vector<arithmetic::InstanceTemplate> result;
+	for (const auto &symbol : syntax.symbols) {
+		result.push_back(arithmetic::InstanceTemplate(symbol.name, type));
+		if (symbol.initial.valid) {
+			result.back().defaultValue = parse_cog::import_expression(symbol.initial, nets, tokens, region, false);
+		}
+		for (const auto &bound : symbol.bounds) {
+			result.back().type.bounds.push_back(parse_cog::import_expression(bound, nets, tokens, region, false));
+		}
+	}
+
+	return result;
+}
+
 }
 
 namespace chp {
@@ -576,12 +606,26 @@ chp::segment import_segment(chp::graph &dst, const parse_cog::control &syntax, i
 }
 
 chp::segment import_segment(chp::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens, bool auto_define) {
-	// TODO(edward.bingham) handle the variable creation
-	//dst.create(chp::variable());
+	static const auto Vdd = arithmetic::Operand::vdd();
 	if (tokens != nullptr) {
 		tokens->load(&syntax);
 	}
-	return import_segment(dst, syntax.expr, default_id, tokens, auto_define);
+
+	arithmetic::Parallel para;
+
+	std::vector<arithmetic::InstanceTemplate> decls = import_declaration(syntax, dst, tokens, default_id);
+	for (const auto &decl : decls) {
+		int index = dst.create(chp::Symbol(decl, default_id));
+
+		if (not decl.defaultValue.isUndef()) {
+			para.actions.push_back(arithmetic::Action(arithmetic::Expression::varOf(index), decl.defaultValue));
+		}
+	}
+
+	chp::segment result(true);
+	petri::iterator t = dst.create(chp::transition(Vdd, {para}));
+	result.nodes = petri::segment({{t}}, {{t}});
+	return result;
 }
 
 chp::segment import_segment(chp::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens, bool auto_define) {

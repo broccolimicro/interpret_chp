@@ -59,6 +59,9 @@ arithmetic::Choice import_composition(const parse_expression::expression &syntax
 chp::segment import_segment(chp::graph &dst, const parse_expression::expression &syntax, string func, int default_id, tokenizer *tokens, bool auto_define);
 chp::segment import_segment(chp::graph &dst, const assignment &syntax, int default_id, tokenizer *tokens, bool auto_define);
 
+arithmetic::SignatureTemplate import_typename(const parse_cog::type_name &syntax, ucs::Netlist nets, tokenizer *tokens, int region);
+std::vector<arithmetic::InstanceTemplate> import_declaration(const parse_cog::declaration &syntax, ucs::Netlist nets, tokenizer *tokens, int region);
+
 }
 
 namespace chp {
